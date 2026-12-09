@@ -7,24 +7,38 @@
 
 /* ---------- 1. Data ---------- */
 
-const STORAGE_KEY = 'spk-saw-provider-v2';
+const STORAGE_KEY = 'spk-saw-provider-v3';
 
-// Data contoh. Ganti dengan hasil survei kelompok.
-// Nilai alternatif berurutan sesuai urutan kriteria (skala 1-5).
+// Data dari hasil kuesioner (10 responden mahasiswa).
+// Nilai alternatif = jumlah responden yang memilih provider tersebut (0-10),
+// berurutan sesuai urutan kriteria.
 const DATA_AWAL = {
   kriteria: [
-    { nama: 'Efisiensi paket internet', bobot: 35, jenis: 'benefit' },
-    { nama: 'Jangkauan jaringan', bobot: 30, jenis: 'benefit' },
-    { nama: 'Layanan pelanggan', bobot: 15, jenis: 'benefit' },
-    { nama: 'Kemudahan pembelian paket', bobot: 20, jenis: 'benefit' },
+    { nama: 'Lancar di Agustinus', bobot: 25, jenis: 'benefit' },
+    { nama: 'Lancar di Theodorus', bobot: 25, jenis: 'benefit' },
+    { nama: 'Lancar di Josephus', bobot: 25, jenis: 'benefit' },
+    { nama: 'Paling sering dipakai', bobot: 25, jenis: 'benefit' },
   ],
   alternatif: [
-    { nama: 'Telkomsel', nilai: [3, 5, 4, 5] },
-    { nama: 'IM3', nilai: [4, 4, 3, 4] },
-    { nama: 'XL', nilai: [4, 4, 4, 4] },
-    { nama: 'Tri (3)', nilai: [5, 3, 3, 3] },
+    { nama: 'Telkomsel', nilai: [7, 5, 4, 4] },
+    { nama: 'IM3', nilai: [0, 0, 0, 0] },
+    { nama: 'XL', nilai: [3, 4, 4, 3] },
+    { nama: 'Tri (3)', nilai: [0, 1, 2, 3] },
   ],
 };
+
+// Ringkasan jawaban kuesioner (jumlah responden dari 10), ditampilkan di menu Survei
+const JUMLAH_RESPONDEN = 10;
+const DATA_SURVEI = [
+  { tanya: 'Provider yang paling sering digunakan', opsi: [['Telkomsel', 4], ['IM3', 0], ['XL', 3], ['Tri (3)', 3]] },
+  { tanya: 'Provider paling lancar di Gedung Agustinus', opsi: [['Telkomsel', 7], ['IM3', 0], ['XL', 3], ['Tri (3)', 0]] },
+  { tanya: 'Provider paling lancar di Gedung Theodorus', opsi: [['Telkomsel', 5], ['IM3', 0], ['XL', 4], ['Tri (3)', 1]] },
+  { tanya: 'Provider paling lancar di Gedung Josephus', opsi: [['Telkomsel', 4], ['IM3', 0], ['XL', 4], ['Tri (3)', 2]] },
+  { tanya: 'Lama menggunakan provider tersebut', opsi: [['Kurang dari 6 bulan', 0], ['6-12 bulan', 1], ['Lebih dari 1 tahun', 9]] },
+  { tanya: 'Pengeluaran paket internet per bulan', opsi: [['Kurang dari Rp50.000', 0], ['Rp50.000 - Rp100.000', 10], ['Lebih dari Rp100.000', 0]] },
+  { tanya: 'Penggunaan internet paling sering', opsi: [['Kebutuhan kuliah', 2], ['Media sosial', 6], ['Streaming', 2], ['Game', 0]] },
+  { tanya: 'Fakultas responden', opsi: [['Teknik (termasuk Teknik Informatika)', 8], ['Keperawatan', 1], ['Pariwisata', 1]] },
+];
 
 // Diisi di bagian "Mulai" (paling bawah), setelah semua fungsi siap
 let state = null;
@@ -145,7 +159,7 @@ function tampilkanInput() {
             .map(
               (v, j) => `
             <label class="mini"><span>${esc(state.kriteria[j] ? state.kriteria[j].nama : 'C' + (j + 1))}</span>
-              <input type="number" min="0" max="5" step="1" data-a="${i}" data-n="${j}" value="${v}"></label>`
+              <input type="number" min="0" max="10" step="1" data-a="${i}" data-n="${j}" value="${v}"></label>`
             )
             .join('')}
         </div>
@@ -221,6 +235,29 @@ function tampilkanHasil() {
   simpanData();
 }
 
+/* ---------- 6b. Tampilan: ringkasan survei ---------- */
+
+function tampilkanSurvei() {
+  $('survei').innerHTML = DATA_SURVEI
+    .map(
+      (q) => `
+      <div class="item">
+        <h3 class="survei-judul">${esc(q.tanya)}</h3>
+        ${q.opsi
+          .map(
+            ([label, n]) => `
+          <div class="opsi">
+            <span>${esc(label)}</span>
+            <div class="track"><div class="bar" style="width:${(n / JUMLAH_RESPONDEN) * 100}%"></div></div>
+            <b>${n}</b>
+          </div>`
+          )
+          .join('')}
+      </div>`
+    )
+    .join('');
+}
+
 function tampilkanSemua() {
   tampilkanInput();
   tampilkanHasil();
@@ -268,7 +305,7 @@ document.addEventListener('click', (e) => {
   tampilkanSemua();
 });
 
-// Tambah provider baru dengan nilai awal 3
+// Tambah provider baru dengan nilai awal 0
 $('addAlt').addEventListener('click', () => {
   const kolom = $('newAlt');
   const nama = kolom.value.trim();
@@ -276,7 +313,7 @@ $('addAlt').addEventListener('click', () => {
     kolom.focus();
     return;
   }
-  state.alternatif.push({ nama, nilai: state.kriteria.map(() => 3) });
+  state.alternatif.push({ nama, nilai: state.kriteria.map(() => 0) });
   kolom.value = '';
   tampilkanSemua();
 });
@@ -319,4 +356,5 @@ document.querySelector('.nav').addEventListener('click', (e) => {
 /* ---------- 8. Mulai ---------- */
 
 state = muatData();
+tampilkanSurvei();
 tampilkanSemua();

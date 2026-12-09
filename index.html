@@ -36,7 +36,7 @@
     <!-- Tab: hasil -->
     <section class="tab aktif" id="tab-hasil">
       <h2>Perankingan</h2>
-      <p class="hint">Dihitung dengan metode Simple Additive Weighting (SAW). Data awal hanya contoh, ganti dengan hasil survei kelompok.</p>
+      <p class="hint">Dihitung dengan metode Simple Additive Weighting (SAW) berdasarkan hasil kuesioner 10 responden mahasiswa.</p>
       <div id="ranking"></div>
     </section>
 
@@ -52,13 +52,29 @@
     <!-- Tab: provider -->
     <section class="tab" id="tab-provider">
       <h2>Nilai tiap provider</h2>
-      <p class="hint">Isi dengan skala 1 sampai 5 (5 = paling baik) dari hasil survei atau data paket.</p>
+      <p class="hint">Isi dengan jumlah responden (dari 10) yang memilih provider tersebut pada tiap pertanyaan kuesioner.</p>
       <div class="tambah">
         <input type="text" id="newAlt" placeholder="Nama provider baru" aria-label="Nama provider baru">
         <button id="addAlt" type="button">Tambah</button>
       </div>
       <div id="altTable"></div>
-      <button class="ghost" id="reset" type="button">Kembalikan data contoh</button>
+      <button class="ghost" id="reset" type="button">Kembalikan data kuesioner</button>
+    </section>
+
+    <!-- Tab: hasil kuesioner -->
+    <section class="tab" id="tab-survei">
+      <h2>Hasil kuesioner</h2>
+      <p class="hint">10 responden mahasiswa. Angka menunjukkan jumlah responden yang memilih.</p>
+      <div id="survei"></div>
+      <div class="item">
+        <h3 class="survei-judul">Ringkasan saran responden</h3>
+        <ul class="saran">
+          <li>Telkomsel disebut sebagai provider terbaik oleh beberapa responden, dengan alasan lancar dan stabil di Gedung Josephus dan area kampus.</li>
+          <li>Satu responden menyarankan Tri (3).</li>
+          <li>Beberapa responden meminta jaringan yang lebih lancar dan WiFi kampus yang lebih optimal.</li>
+          <li>Harapan lain: sinyal merata di semua gedung, stabil untuk streaming dan kuliah, dengan harga paket sesuai budget mahasiswa.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- Tab: langkah perhitungan -->
@@ -92,6 +108,10 @@
     <button type="button" data-tab="provider">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>
       <span>Provider</span>
+    </button>
+    <button type="button" data-tab="survei">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>
+      <span>Survei</span>
     </button>
     <button type="button" data-tab="langkah">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 13h0M12 13h0M15 13h0M9 17h0M12 17h0M15 17h0"/></svg>
