@@ -21,7 +21,7 @@
         <div>
           <p class="kampus">Unika De La Salle Manado</p>
           <h1>SPK Provider Internet</h1>
-        </div>
+        </div> 
       </div>
       <div class="juara" aria-live="polite">
         <p class="juara-label">Provider terbaik untuk mahasiswa</p>
@@ -43,7 +43,7 @@
     <!-- Tab: kriteria -->
     <section class="tab" id="tab-kriteria">
       <h2>Kriteria dan bobot</h2>
-      <p class="hint">Benefit: makin besar makin baik. Cost: makin kecil makin baik (misalnya harga).</p>
+      <p class="hint">Bobot awal mengikuti Tabel II laporan. Benefit: makin besar makin baik. Cost: makin kecil makin baik (misalnya harga).</p>
       <p class="status" id="wStatus"></p>
       <div id="critBody"></div>
       <button class="ghost" id="normW" type="button">Samakan total jadi 100%</button>
@@ -69,10 +69,10 @@
       <div class="item">
         <h3 class="survei-judul">Ringkasan saran responden</h3>
         <ul class="saran">
-          <li>Telkomsel disebut sebagai provider terbaik oleh beberapa responden, dengan alasan lancar dan stabil di Gedung Josephus dan area kampus.</li>
-          <li>Satu responden menyarankan Tri (3).</li>
-          <li>Beberapa responden meminta jaringan yang lebih lancar dan WiFi kampus yang lebih optimal.</li>
-          <li>Harapan lain: sinyal merata di semua gedung, stabil untuk streaming dan kuliah, dengan harga paket sesuai budget mahasiswa.</li>
+          <li>Tiga responden menyarankan Telkomsel.</li>
+          <li>Satu responden menyarankan Tri (3) dan satu responden menjawab &ldquo;Semua&rdquo;.</li>
+          <li>Responden lain meminta jaringan yang lebih lancar dan optimalisasi WiFi kampus.</li>
+          <li>Harapan lain: sinyal merata di semua gedung, stabil untuk streaming dan kuliah, dengan harga paket sesuai anggaran mahasiswa.</li>
         </ul>
       </div>
     </section>
@@ -84,10 +84,17 @@
         Normalisasi: benefit r = x / max(x), cost r = min(x) / x.<br>
         Nilai preferensi: V = Σ (bobot × r). Provider dengan V terbesar menjadi peringkat 1.
       </div>
-      <h3>Matriks ternormalisasi</h3>
+      <p class="hint" id="kodeKriteria"></p>
+      <h3>Matriks keputusan (X)</h3>
+      <div class="scroll"><table id="matrixTable"></table></div>
+      <h3>Matriks ternormalisasi (R)</h3>
       <div class="scroll"><table id="normTable"></table></div>
       <h3>Nilai akhir</h3>
       <div class="scroll"><table id="finalTable"></table></div>
+      <h3>Analisis sensitivitas</h3>
+      <p class="hint">Bobot kriteria diubah ke tiga skenario lain untuk menguji kestabilan peringkat. Skenario Dasar memakai bobot pada menu Kriteria.</p>
+      <div class="scroll"><table id="sensTable"></table></div>
+      <p class="formula" id="sensCatatan"></p>
     </section>
 
     <footer class="footer">

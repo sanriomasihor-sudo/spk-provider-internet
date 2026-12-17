@@ -7,25 +7,34 @@
 
 /* ---------- 1. Data ---------- */
 
-const STORAGE_KEY = 'spk-saw-provider-v3';
+const STORAGE_KEY = 'spk-saw-provider-v4';
 
-// Data dari hasil kuesioner (10 responden mahasiswa).
+// Data dari hasil kuesioner (10 responden mahasiswa), sesuai Tabel II dan Tabel III laporan.
 // Nilai alternatif = jumlah responden yang memilih provider tersebut (0-10),
-// berurutan sesuai urutan kriteria.
+// berurutan sesuai urutan kriteria C1 sampai C4.
 const DATA_AWAL = {
   kriteria: [
-    { nama: 'Lancar di Agustinus', bobot: 25, jenis: 'benefit' },
-    { nama: 'Lancar di Theodorus', bobot: 25, jenis: 'benefit' },
-    { nama: 'Lancar di Josephus', bobot: 25, jenis: 'benefit' },
-    { nama: 'Paling sering dipakai', bobot: 25, jenis: 'benefit' },
+    { nama: 'Tingkat penggunaan provider', bobot: 40, jenis: 'benefit' },
+    { nama: 'Kelancaran jaringan di Gedung Agustinus', bobot: 20, jenis: 'benefit' },
+    { nama: 'Kelancaran jaringan di Gedung Theodorus', bobot: 20, jenis: 'benefit' },
+    { nama: 'Kelancaran jaringan di Gedung Josephus', bobot: 20, jenis: 'benefit' },
   ],
   alternatif: [
-    { nama: 'Telkomsel', nilai: [7, 5, 4, 4] },
+    { nama: 'Telkomsel', nilai: [4, 7, 5, 4] },
     { nama: 'IM3', nilai: [0, 0, 0, 0] },
-    { nama: 'XL', nilai: [3, 4, 4, 3] },
-    { nama: 'Tri (3)', nilai: [0, 1, 2, 3] },
+    { nama: 'XL', nilai: [3, 3, 4, 4] },
+    { nama: 'Tri (3)', nilai: [3, 0, 1, 2] },
   ],
 };
+
+// Skenario bobot (dalam %) untuk analisis sensitivitas: Tabel VI pada laporan.
+// Urutan bobot mengikuti urutan kriteria C1 sampai C4.
+const SKENARIO = [
+  { nama: 'Dasar', bobot: null },
+  { nama: 'Bobot sama', bobot: [25, 25, 25, 25] },
+  { nama: 'Gedung dominan', bobot: [10, 30, 30, 30] },
+  { nama: 'Penggunaan dominan', bobot: [70, 10, 10, 10] },
+];
 
 // Ringkasan jawaban kuesioner (jumlah responden dari 10), ditampilkan di menu Survei
 const JUMLAH_RESPONDEN = 10;
@@ -51,8 +60,8 @@ const salin = (obj) => JSON.parse(JSON.stringify(obj));
 
 const angka = (nilai) => Number(nilai) || 0;
 
-const format3 = (x) =>
-  x.toLocaleString('id-ID', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const format4 = (x) =>
+  x.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
 // Mencegah teks dari input merusak HTML
 function esc(teks) {
@@ -119,7 +128,15 @@ function hitungSAW() {
     .map((_, i) => i)
     .sort((a, b) => nilaiV[b] - nilaiV[a]);
 
-  return { totalBobot, bobot, normal, nilaiV, urutan };
+  return { totalBobot, bobot, normal, nilaiV, urutan, ekstrem };
+}
+
+// Nilai preferensi V untuk satu set bobot (dalam %), memakai matriks ternormalisasi yang sama
+function hitungV(normal, bobotPersen) {
+  const total = bobotPersen.reduce((t, w) => t + angka(w), 0);
+  return normal.map((baris) =>
+    baris.reduce((t, r, j) => t + r * (total > 0 ? angka(bobotPersen[j]) / total : 0), 0)
+  );
 }
 
 /* ---------- 5. Tampilan: form input ---------- */
@@ -171,7 +188,7 @@ function tampilkanInput() {
 /* ---------- 6. Tampilan: hasil ---------- */
 
 function tampilkanHasil() {
-  const { totalBobot, bobot, normal, nilaiV, urutan } = hitungSAW();
+  const { totalBobot, bobot, normal, nilaiV, urutan, ekstrem } = hitungSAW();
   const { kriteria, alternatif } = state;
 
   // Status total bobot
@@ -187,7 +204,7 @@ function tampilkanHasil() {
   } else {
     const juara = urutan[0];
     $('juaraNama').textContent = alternatif[juara].nama;
-    $('juaraNilai').textContent = `Nilai ${format3(nilaiV[juara])}`;
+    $('juaraNilai').textContent = `Nilai ${format4(nilaiV[juara])}`;
     $('ranking').innerHTML = urutan
       .map(
         (i, posisi) => `
@@ -196,7 +213,7 @@ function tampilkanHasil() {
           <div class="rank-body">
             <div class="rank-head">
               <span class="nama">${esc(alternatif[i].nama)}</span>
-              <span class="nilai">${format3(nilaiV[i])}</span>
+              <span class="nilai">${format4(nilaiV[i])}</span>
             </div>
             <div class="track"><div class="bar" style="width:${Math.round(nilaiV[i] * 100)}%"></div></div>
           </div>
@@ -210,14 +227,14 @@ function tampilkanHasil() {
   const barisNormal = alternatif
     .map(
       (a, i) => `
-      <tr><td>${esc(a.nama)}</td>${normal[i].map((r) => `<td class="num">${format3(r)}</td>`).join('')}</tr>`
+      <tr><td>${esc(a.nama)}</td>${normal[i].map((r) => `<td class="num">${format4(r)}</td>`).join('')}</tr>`
     )
     .join('');
 
   $('normTable').innerHTML = `
     <thead><tr><th>Provider</th>${kepalaC}</tr></thead>
     <tbody>
-      <tr><td><em>Bobot</em></td>${bobot.map((w) => `<td class="num">${format3(w)}</td>`).join('')}</tr>
+      <tr><td><em>Bobot</em></td>${bobot.map((w) => `<td class="num">${format4(w)}</td>`).join('')}</tr>
       ${barisNormal}
     </tbody>`;
 
@@ -227,12 +244,60 @@ function tampilkanHasil() {
       ${urutan
         .map(
           (i, posisi) =>
-            `<tr><td>${posisi + 1}</td><td>${esc(alternatif[i].nama)}</td><td class="num">${format3(nilaiV[i])}</td></tr>`
+            `<tr><td>${posisi + 1}</td><td>${esc(alternatif[i].nama)}</td><td class="num">${format4(nilaiV[i])}</td></tr>`
         )
         .join('')}
     </tbody>`;
 
+  // Kode kriteria dan matriks keputusan (X) dengan baris maksimum
+  $('kodeKriteria').textContent = kriteria.map((k, j) => `C${j + 1} = ${k.nama}`).join('; ') + '.';
+  $('matrixTable').innerHTML = `
+    <thead><tr><th>Provider</th>${kepalaC}</tr></thead>
+    <tbody>
+      ${alternatif
+        .map(
+          (a) =>
+            `<tr><td>${esc(a.nama)}</td>${kriteria.map((_, j) => `<td class="num">${angka(a.nilai[j])}</td>`).join('')}</tr>`
+        )
+        .join('')}
+      <tr><td><em>Maksimum</em></td>${ekstrem.map((e) => `<td class="num">${e.max}</td>`).join('')}</tr>
+    </tbody>`;
+
+  tampilkanSensitivitas(normal, nilaiV, urutan);
   simpanData();
+}
+
+// Analisis sensitivitas: hitung ulang V dengan skenario bobot lain (Tabel VI)
+function tampilkanSensitivitas(normal, nilaiV, urutan) {
+  const { kriteria, alternatif } = state;
+  if (alternatif.length === 0 || kriteria.length !== SKENARIO[1].bobot.length) {
+    $('sensTable').innerHTML = '';
+    $('sensCatatan').textContent = 'Analisis sensitivitas tersedia untuk 4 kriteria dan minimal 1 provider.';
+    return;
+  }
+
+  const hasil = SKENARIO.map((s) => {
+    const bobotPakai = s.bobot || kriteria.map((k) => angka(k.bobot));
+    const v = s.bobot ? hitungV(normal, s.bobot) : nilaiV;
+    const urut = alternatif.map((_, i) => i).sort((a, b) => v[b] - v[a]);
+    return { nama: s.nama, ket: bobotPakai.join(' / ') + ' (%)', v, urut };
+  });
+
+  $('sensTable').innerHTML = `
+    <thead><tr><th>Skenario</th>${alternatif.map((a) => `<th class="num">${esc(a.nama)}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${hasil
+        .map(
+          (h) => `
+        <tr><td>${h.nama}<span class="sub">${h.ket}</span></td>${h.v.map((x) => `<td class="num">${format4(x)}</td>`).join('')}</tr>`
+        )
+        .join('')}
+    </tbody>`;
+
+  const beda = hasil.filter((h) => h.urut.join() !== urutan.join()).map((h) => h.nama);
+  $('sensCatatan').textContent = beda.length === 0
+    ? 'Urutan peringkat tidak berubah pada semua skenario: ' + urutan.map((i) => alternatif[i].nama).join(', ') + '.'
+    : 'Urutan peringkat berubah pada skenario: ' + beda.join(', ') + '.';
 }
 
 /* ---------- 6b. Tampilan: ringkasan survei ---------- */
